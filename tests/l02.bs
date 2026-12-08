@@ -1,0 +1,6 @@
+// Constants
+decl const PI = 3.14159;
+decl const MAX = 100;
+
+io.print|PI|;
+io.print|MAX|;

@@ -1,0 +1,10 @@
+// Local scope
+decl var x = 100;
+
+decl func test|| = {
+    decl var x = 200;
+    return x;
+};
+
+io.print|test|||;
+io.print|x|;

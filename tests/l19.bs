@@ -1,0 +1,10 @@
+// Recursion: factorial
+decl func factorial|n| = {
+    if |n <= 1| = {
+        return 1;
+    }
+
+    return n * factorial|n - 1|;
+};
+
+io.print|factorial|5|;

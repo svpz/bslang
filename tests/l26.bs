@@ -1,0 +1,12 @@
+// FFI composed with language functions
+use "io";
+use "math";
+
+decl func calculate_circle_area|radius| = {
+    decl const PI = 3.141592653589793;
+    return PI * math.pow|radius,2|;
+};
+
+decl var area = calculate_circle_area|5|;
+
+io.print|area|;

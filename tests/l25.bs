@@ -1,0 +1,9 @@
+// FFI return values
+use "io";
+use "math";
+
+decl var a = math.sqrt|81|;
+decl var b = math.pow|2,5|;
+
+io.print|a|;
+io.print|b|;

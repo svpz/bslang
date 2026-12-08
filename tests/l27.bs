@@ -1,0 +1,8 @@
+// Arrays and indexing (optional feature)
+use "io";
+
+decl var numbers = [10,20,30,40,50];
+
+io.print|numbers[0]|;
+io.print|numbers[2]|;
+io.print|numbers[4]|;

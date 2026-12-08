@@ -1,0 +1,7 @@
+// FFI argument types
+use "io";
+
+io.inspect|25|;
+io.inspect|"Hello"|;
+io.inspect|true|;
+io.inspect|null|;

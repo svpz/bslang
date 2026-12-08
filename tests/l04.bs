@@ -1,0 +1,8 @@
+// Operator precedence and parentheses
+decl var a = 10 + 5 * 2;
+decl var b = (10 + 5) * 2;
+decl var c = 100 / 5 + 10;
+
+io.print|a|;
+io.print|b|;
+io.print|c|;

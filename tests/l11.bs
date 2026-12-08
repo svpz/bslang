@@ -1,0 +1,15 @@
+// Nested conditions
+decl var age = 25;
+decl var has_license = true;
+
+if |age >= 18| = {
+    if |has_license| = {
+        io.print|"Can drive"|;
+    }
+    else = {
+        io.print|"License required"|;
+    }
+}
+else = {
+    io.print|"Too young"|;
+}

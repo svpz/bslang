@@ -1,0 +1,6 @@
+// Package loading
+use "io";
+use "math";
+
+io.print|math.sqrt|144|||;
+io.print|math.pow|2,3|||;

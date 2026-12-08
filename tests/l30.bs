@@ -1,0 +1,27 @@
+// Integration test: sum of factorials from 1 to N
+use "io";
+
+decl func factorial|n| = {
+    if |n <= 1| = {
+        return 1;
+    }
+
+    return n * factorial|n - 1|;
+};
+
+decl func sum_factorials|limit| = {
+    decl var i = 1;
+    decl var total = 0;
+
+    while |i <= limit| = {
+        total = total + factorial|i|;
+        i = i + 1;
+    }
+
+    return total;
+};
+
+decl var result = sum_factorials|5|;
+
+io.print|"Sum of factorials:"|;
+io.print|result|;

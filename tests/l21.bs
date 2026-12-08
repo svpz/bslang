@@ -1,0 +1,11 @@
+// Reading and modifying a global variable
+decl var counter = 10;
+
+decl proc increment|| = {
+    counter = counter + 1;
+}
+
+increment||;
+increment||;
+
+io.print|counter|;

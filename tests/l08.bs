@@ -1,0 +1,8 @@
+// Strings and concatenation
+decl var first = "Hello";
+decl var second = "World";
+
+decl var result = first + " " + second;
+
+io.print|result|;
+io.print|first == "Hello"|;

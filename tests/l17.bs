@@ -1,0 +1,8 @@
+// Multiple function arguments
+decl func calculate|a,b,c| = {
+    return a + b * c;
+};
+
+decl var result = calculate|10,5,2|;
+
+io.print|result|;

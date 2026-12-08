@@ -1,0 +1,9 @@
+// If / else
+decl var age = 15;
+
+if |age >= 18| = {
+    io.print|"Adult"|;
+}
+else = {
+    io.print|"Minor"|;
+}
