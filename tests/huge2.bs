@@ -1,0 +1,53 @@
+// Early returns
+decl func check|n| = {
+    if |n < 0| = {
+        return "Negative";
+    }
+
+    if |n == 0| = {
+        return "Zero";
+    }
+
+    return "Positive";
+};
+
+io.print|check|-10|;
+io.print|check|0|;
+io.print|check|10|;
+
+
+// Recursion: factorial
+decl func factorial|n| = {
+    if |n <= 1| = {
+        return 1;
+    }
+
+    return n * factorial|n - 1|;
+};
+
+io.print|factorial|5|;
+
+
+
+// Local scope
+decl var x = 100;
+
+decl func test|| = {
+    decl var x = 200;
+    return x;
+};
+
+io.print|test|||;
+io.print|x|;
+
+
+// Functions calling other functions
+decl func square|n| = {
+    return n * n;
+};
+
+decl func sum_of_squares|a,b| = {
+    return square|a| + square|b|;
+};
+
+io.print|sum_of_squares|3,4|||;

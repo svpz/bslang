@@ -1,33 +1,63 @@
 const queue = require("./queue");
+const { createHash } = require('node:crypto');
+
+function sha256(message) {
+    return createHash('sha256').update(message).digest('hex');
+}
 
 const executor= {
-    context: {}, // variable: {prop, key, value}
+    // variable: {prop, key, value: {dtype, value}}
+    context: [new Map()],
     // mock for now
-    saveToScope: function (value, prop) {
-        if(this.context.hasOwnProperty(value)){
-            // for now vars are global; easy to manage
-            throw {"message": "can not redeclare variable"};
+    saveToScope: function (name, prop) {
+        const currentScope = this.context.at(-1);
+
+        if (currentScope.has(name)) {
+            throw new Error(`Variable '${name}' already declared`);
         }
-        this.context[value] = {
+
+        currentScope.set(name, {
             prop: prop,
-            key: value,
-            value: undefined
-        };
-        // console.log(`saveToScope: ${value} with ${prop}`);
+            key: name,
+            value: {
+                dtype: undefined,
+                value: undefined
+            }
+        });
     },
-    assignVariable: function (key, value) {
-        if(this.context.hasOwnProperty(key)){
-            this.context[key].value = value;
-            // console.log(`assignVariable: ${key} with ${value}`);
-        } else {
-            throw {"message": "can not assign undeclared variables"};
+    assignVariable: function (name, value, dtype) {
+        for (let i = this.context.length - 1; i >= 0; i--) {
+            const scope = this.context[i];
+
+            if (scope.has(name)) {
+                const variable = scope.get(name);
+
+                variable.value.dtype = dtype;
+                variable.value.value = value;
+
+                return;
+            }
         }
+
+        throw new Error(`Undefined variable '${name}'`);
     },
-    getVariable: function (key) {
-        if(this.context.hasOwnProperty(key)) {
-            return this.context[key];
+    getVariable: function (name) {
+        // Search from the innermost scope outward
+        for (let i = this.context.length - 1; i >= 0; i--) {
+            if (this.context[i].has(name)) {
+                return this.context[i].get(name);
+            }
         }
-        throw {"message": "variable not found"};
+
+        throw new Error(`Undefined variable '${name}'`);
+    },
+    enterScope: function () {
+        this.context.push(new Map());
+    },
+    exitScope: function () {
+        if (this.context.length > 1) {
+            this.context.pop();
+        }
     },
 
     // consumers
@@ -55,25 +85,91 @@ const executor= {
         return lhs;
     },
     consumeBinExpr: function (lhs) {
-        // BinExpr := Expr + Expr | Expr - Expr | Expr / Expr | Expr * Expr | Expr % Expr
+        // BinExpr := Expr + Expr | Expr - Expr | Expr / Expr | Expr * Expr | Expr % Expr | variable = Expr
         const op = queue.peek_queue().value;
         queue.eatOrErr(op);
         const rhs = this.consumeExpr();
 
         // supposes all expressions are not of strings
         if(op === "+") {
-            return lhs + rhs;
+            return lhs.value + rhs;
         } else if(op === "-") {
-            return lhs - rhs;
+            return lhs.value - rhs;
         } else if(op === "*") {
-            return lhs * rhs;
+            return lhs.value * rhs;
         } else if(op === "/") {
-            return lhs / rhs;
+            return lhs.value / rhs;
         } else if(op === "%") {
-            return lhs % rhs;
-        } else {
+            return lhs.value % rhs;
+        } else if(op === "=") {
+            if(lhs.type === "identifier") {
+                this.assignVariable(lhs.var_name, rhs);
+            } else {
+                throw {"message": "wtf!!! lhs can not be an exprn"};
+            }
+            return 1;
+        }
+        else {
             throw {"message": "binary: unexpected operator"};
         }
+    },
+    consumeStrExpr: function () {
+        queue.eatOrErr("\"");
+        let strBuilder = "";
+
+        while(queue.peek_queue().value !== "\"") {
+            strBuilder += queue.dequeue().value;
+        }
+
+        queue.eatOrErr("\"");
+        return strBuilder;
+    },
+    consumeBoolExpr: function () {
+        if(queue.peek_queue().value === "true") {
+            queue.eatOrErr("true");
+            return true;
+        } else {
+            queue.eatOrErr("false");
+            return false;
+        }
+    },
+    consumeNullExpr: function () {
+        queue.eatOrErr("null");
+        return null;
+    },
+    consumeArrayExpr: function () {
+        queue.eatOrErr("[");
+        let arr = [];
+        while(queue.peek_queue().value !== "]") {
+            // elem1, comma, elem2, comma
+            let elem = this.consumeExpr();
+            arr.push(elem);
+            queue.eat(",");
+        }
+
+        queue.eatOrErr("]");
+        return arr;
+    },
+    consumeSymbolExpr: function () {
+        const mayBeKey = this.consumeExpr();
+        return sha256(mayBeKey);
+    },
+    consumeMapExpr: function () {
+        queue.eatOrErr("{");
+        let mp = {};
+        while(queue.peek_queue().value !== "}") {
+            // key1: val1, key2: val2
+            let key = this.consumeSymbolExpr();
+
+            queue.eat(":");
+
+            mp[key] = this.consumeExpr();
+
+            queue.eat(",");
+        }
+
+        queue.eatOrErr("}");
+        return mp;
     },
     consumeExpr: function () {
         // Expr := number | varName | UnExpr | BinExpr | ParenExpr
@@ -86,7 +182,25 @@ const executor= {
             lhs = this.consumeParenExpr();
         } else if(pkVl.value === "(") {
             lhs = this.consumeParenExpr();
-        } else if(pkVl.type === "identifier") {
+        } else if(pkVl.value === "\"") {
+            lhs = this.consumeStrExpr();
+        } else if(pkVl.value === "[") {
+            // array
+            lhs = this.consumeArrayExpr();
+        } else if(pkVl.value === "{") {
+            // map
+            lhs = this.consumeMapExpr();
+        }
+        else if(pkVl.type === "true" || pkVl.type === "false" || pkVl.type === "null") {
+            // decl var isActive = true;
+            // decl var result = null;
+            if(pkVl.value === "true" || pkVl.value === "false") {
+                lhs = this.consumeBoolExpr();
+            } else if(pkVl.value === "null") {
+                lhs = this.consumeNullExpr();
+            }
+        }
+        else if(pkVl.type === "identifier") {
             // this must be a variable
             queue.eatOrErr(pkVl.value);
             lhs = this.getVariable(pkVl.value).value;
@@ -94,15 +208,15 @@ const executor= {
             queue.eatOrErr(pkVl.value);
             lhs = Number(pkVl.value);
         } else {
-            throw {"message": "unexpected operator"};
+            throw {"message": "unexpected operator " + pkVl.type};
         }
 
         // we have the lhs here
         const nextToken = queue.peek_queue();
-        const binOps = ["+", "-", "*", "/", "%"];
+        const binOps = ["+", "-", "*", "/", "%", "="];
 
         if (nextToken && binOps.includes(nextToken.value)) {
-            return this.consumeBinExpr(lhs);
+            return this.consumeBinExpr({value: lhs, var_name: pkVl.value, type: pkVl.type});
         }
 
         return lhs;
@@ -155,10 +269,25 @@ const executor= {
         }
         this.consumeSemicolon();
     },
-    consumeProgram: function () {
-        // P -> Statements
-        while(queue.peek_queue()) {
+    consumeScope: function () {
+        queue.eatOrErr("{");
+        this.enterScope();
+        while(queue.peek_queue().value !== "}") {
             this.consumeStatement();
+        }
+        console.log(this.context);
+        this.exitScope();
+        queue.eatOrErr("}");
+    },
+    consumeProgram: function () {
+        // P -> Statements | Scope
+        while(queue.peek_queue()) {
+            if(queue.peek_queue().value === "{") {
+                this.consumeScope();
+            }
+            else {
+                this.consumeStatement();
+            }
         }
     },
     execute: function (tokens) {

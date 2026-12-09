@@ -1,0 +1,6 @@
+decl var x = 10;
+decl var y = {"a": 1};
+{
+    decl var x = 20;
+    decl var z = x;
+}

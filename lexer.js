@@ -1,6 +1,6 @@
 // my simple lexer
 const lexer = {
-    KEYWORDS: ["decl", "var", "const"],
+    KEYWORDS: ["decl", "var", "const", "true", "false","null"],
     isValidNumber: function (token) {
     if (typeof token === 'number') {
         return Number.isFinite(token);
@@ -11,7 +11,7 @@ const lexer = {
     return Number.isFinite(Number(token));
 },
     isOperator: function (op) {
-    return (["+", "-", "*", "/", "%", "\"", "\'", "=", ";"].includes(op));
+    return (["+", "-", "*", "/", "%", "\"", "\'", "=", ";", ":", "(", ")", "[", "]", "{", "}", ","].includes(op));
 },
     isDualOperator: function (op, prevOp) {
     // assume that op is obv an operator
@@ -69,6 +69,8 @@ const lexer = {
                     pushToken(char, "operator");
                 }
             } else if(char === " ") {
+                putAndCleanToken();
+            }  else if(char === "\n" || char === "\r" || char === "\t") {
                 putAndCleanToken();
             }
             else {

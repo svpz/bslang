@@ -1,8 +1,0 @@
-// Variables
-decl var age = 24;
-decl var score = 95;
-decl var name = "Sulav";
-
-io.print|age|;
-io.print|score|;
-io.print|name|;

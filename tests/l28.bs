@@ -1,4 +1,0 @@
-// Runtime error: undefined variable
-decl var x = 10;
-
-io.print|y|;

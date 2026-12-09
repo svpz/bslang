@@ -1,8 +1,0 @@
-// Logical operators
-decl var a = true;
-decl var b = false;
-
-io.print|a && b|;
-io.print|a || b|;
-io.print|!a|;
-io.print|!b|;

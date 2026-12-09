@@ -1,4 +1,3 @@
-// Arrays and indexing (optional feature)
 use "io";
 
 decl var numbers = [10,20,30,40,50];

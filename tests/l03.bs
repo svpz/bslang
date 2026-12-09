@@ -1,9 +1,0 @@
-// Arithmetic operators
-decl var a = 20;
-decl var b = 5;
-
-io.print|a + b|;
-io.print|a - b|;
-io.print|a * b|;
-io.print|a / b|;
-io.print|a % b|;

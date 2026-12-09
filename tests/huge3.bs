@@ -1,3 +1,20 @@
+use "io";
+
+io.inspect|25|;
+io.inspect|"Hello"|;
+io.inspect|true|;
+io.inspect|null|;
+
+use "io";
+use "math";
+
+decl var a = math.sqrt|81|;
+decl var b = math.pow|2,5|;
+
+io.print|a|;
+io.print|b|;
+
+
 // FFI composed with language functions
 use "io";
 use "math";

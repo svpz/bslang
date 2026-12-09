@@ -1,0 +1,77 @@
+decl var age = 24;
+decl var score = 95;
+
+decl const PI = 3.14159;
+decl const MAX = 100;
+
+age = 26;
+
+decl var ab = 10 + 5 * 2;
+decl var bb = (10 + 5) * 2;
+decl var cb = 100 / 5 + 10;
+
+decl var a = 10;
+decl var b = 20;
+
+decl var a1 = a == b;
+decl var a2 = a != b;
+decl var a3 = a < b;
+decl var a4 = a > b;
+decl var a5 = a <= b;
+decl var a6 = a >= b;
+
+
+
+
+
+
+decl var a7 = true;
+decl var b8 = false;
+
+decl var a9 = a7 && b8;
+decl var a10 = a7 || b8;
+decl var a11 = !a7;
+decl var a12 = !b8;
+
+
+
+
+decl var x = 10;
+x = 20;
+x = x + 5;
+x = x * 2;
+
+
+
+
+decl var first = "Hello";
+decl var second = "World";
+decl var result = first + " " + second;
+decl var rr = first == "Hello";
+
+
+
+
+decl var age22 = 22;
+if |age22 < 18| = {
+    decl var age222 = 1;
+}
+else if |age22 >= 18 && age22 <= 80| = {
+    decl var age222 = 2;
+}
+else = {
+    decl var age222 = 3;
+}
+
+
+decl var i = 1;
+while |i <= 5| = {
+    io.print|i|;
+    i = i + 1;
+}
+
+
+decl func add|a,b| = {
+    return a + b;
+};
+decl var resultssss = add|10,20|;

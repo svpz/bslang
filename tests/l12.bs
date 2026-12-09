@@ -1,7 +1,0 @@
-// While loop
-decl var i = 1;
-
-while |i <= 5| = {
-    io.print|i|;
-    i = i + 1;
-}

@@ -1,6 +1,0 @@
-// Basic if
-decl var age = 22;
-
-if |age >= 18| = {
-    io.print|"Adult"|;
-}

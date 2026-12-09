@@ -1,7 +1,0 @@
-// Procedures
-decl proc greet|name| = {
-    io.print|"Hello " + name|;
-}
-
-greet|"Sulav"|;
-greet|"World"|;

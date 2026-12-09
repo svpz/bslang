@@ -1,4 +1,0 @@
-// Runtime error: assigning to a constant
-decl const PI = 3.14;
-
-PI = 5;
